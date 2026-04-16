@@ -291,19 +291,31 @@ function deleteTask(id, el) {
 }
 
 function setupSwipe(el, id) {
-  let startX = 0, isDragging = false;
-  el.addEventListener('touchstart', e => { startX = e.touches[0].clientX; isDragging = true; }, { passive: true });
+  let startX = 0, startY = 0, isSwiping = false;
+  el.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isSwiping = false;
+  }, { passive: true });
   el.addEventListener('touchmove', e => {
-    if (!isDragging) return;
     const dx = e.touches[0].clientX - startX;
-    if (dx < -30) el.classList.add('swipe-active');
-    else el.classList.remove('swipe-active');
+    const dy = e.touches[0].clientY - startY;
+    // Only treat as horizontal swipe if clearly more horizontal than vertical
+    if (Math.abs(dx) > Math.abs(dy) + 10 && dx < -20) {
+      isSwiping = true;
+      el.classList.add('swipe-active');
+    } else if (!isSwiping) {
+      el.classList.remove('swipe-active');
+    }
   }, { passive: true });
   el.addEventListener('touchend', e => {
-    isDragging = false;
     const dx = e.changedTouches[0].clientX - startX;
-    if (dx < -80) deleteTask(id, el);
-    else el.classList.remove('swipe-active');
+    if (isSwiping && dx < -80) {
+      deleteTask(id, el);
+    } else {
+      el.classList.remove('swipe-active');
+    }
+    isSwiping = false;
   });
 }
 

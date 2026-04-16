@@ -3,7 +3,7 @@
    Offline-first caching strategy
    ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'lifeos-v2.0';
+const CACHE_NAME = 'lifeos-v2.1';
 const STATIC_ASSETS = [
   './',
   './index.html',
