@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <meta name="description" content="Premium Daily Life Tracker - Tasks, Habits, Water & Analytics" />
+  <title>LifeOS — Daily Life Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SPLASH / LOADER -->
+  <div id="splash" class="splash">
+    <div class="splash-logo">
+      <div class="splash-icon">⚡</div>
+      <div class="splash-title">LifeOS</div>
+      <div class="splash-sub">Loading your world...</div>
+    </div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+
+  <!-- APP WRAPPER -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR NAV -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">LifeOS</span>
+      </div>
+      <div class="sidebar-date" id="sidebarDate"></div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        </li>
+        <li class="nav-item" data-tab="tasks">
+          <span class="nav-icon">✅</span><span class="nav-label">Tasks</span>
+        </li>
+        <li class="nav-item" data-tab="habits">
+          <span class="nav-icon">🔥</span><span class="nav-label">Habits</span>
+        </li>
+        <li class="nav-item" data-tab="water">
+          <span class="nav-icon">💧</span><span class="nav-label">Water</span>
+        </li>
+        <li class="nav-item" data-tab="analytics">
+          <span class="nav-icon">📊</span><span class="nav-label">Analytics</span>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+        <button class="nuke-btn" id="nukeBtn" title="Clear all data">🗑</button>
+      </div>
+      <!-- Mobile-only nuke row inside sidebar -->
+      <div class="mobile-nuke-row">
+        <button class="btn-mobile-nuke" id="mobileNukeBtn">💣 Clear All App Data</button>
+      </div>
+    </nav>
+
+    <!-- SIDEBAR OVERLAY (closes sidebar on tap outside) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="bn-item active" data-tab="dashboard">🏠<span>Home</span></button>
+      <button class="bn-item" data-tab="tasks">✅<span>Tasks</span></button>
+      <button class="bn-item" data-tab="habits">🔥<span>Habits</span></button>
+      <button class="bn-item" data-tab="water">💧<span>Water</span></button>
+      <button class="bn-item" data-tab="analytics">📊<span>Stats</span></button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- HEADER BAR -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="hamburger-btn" id="hamburgerBtn" title="Menu">☰</button>
+          <div>
+            <div class="greeting" id="greeting">Good Morning</div>
+            <div class="top-date" id="topDate"></div>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span></div>
+          <button class="theme-toggle-top" id="themeToggleTop">🌙</button>
+        </div>
+      </header>
+
+      <!-- ══════════════ DASHBOARD TAB ══════════════ -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="section-header">
+          <h2 class="section-title">Today's Overview</h2>
+        </div>
+
+        <!-- MINI STAT CARDS -->
+        <div class="stat-grid">
+          <div class="stat-card glass" id="statTasks">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-num" id="statTaskNum">0/0</div>
+              <div class="stat-label">Tasks</div>
+            </div>
+            <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring-fill" id="taskRing" cx="18" cy="18" r="15" stroke-dasharray="0 94"/></svg></div>
+          </div>
+          <div class="stat-card glass" id="statHabits">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+              <div class="stat-num" id="statHabitNum">0/0</div>
+              <div class="stat-label">Habits</div>
+            </div>
+            <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring-fill" id="habitRing" cx="18" cy="18" r="15" stroke-dasharray="0 94"/></svg></div>
+          </div>
+          <div class="stat-card glass" id="statWater">
+            <div class="stat-icon">💧</div>
+            <div class="stat-info">
+              <div class="stat-num" id="statWaterNum">0/8</div>
+              <div class="stat-label">Water</div>
+            </div>
+            <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring-fill" id="waterRing" cx="18" cy="18" r="15" stroke-dasharray="0 94"/></svg></div>
+          </div>
+          <div class="stat-card glass" id="statStreak">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-info">
+              <div class="stat-num" id="statStreakNum">0</div>
+              <div class="stat-label">Day Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY PROGRESS -->
+        <div class="progress-section glass">
+          <div class="progress-header">
+            <span>Today's Progress</span>
+            <span class="progress-pct" id="overallPct">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="overallBar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="progress-sub" id="progressSub">Start your day by adding tasks!</div>
+        </div>
+
+        <!-- QUICK ADD -->
+        <div class="quick-add glass">
+          <div class="qa-title">⚡ Quick Add Task</div>
+          <div class="input-row">
+            <input type="text" id="quickTaskInput" class="task-input" placeholder="What do you want to accomplish?" />
+            <button class="btn-add" id="quickAddBtn">+</button>
+          </div>
+        </div>
+
+        <!-- MINI TASK PREVIEW -->
+        <div class="section-header mt-16">
+          <h3 class="section-subtitle">Today's Tasks</h3>
+          <button class="see-all" data-tab="tasks">See all →</button>
+        </div>
+        <div id="dashTaskList" class="task-list"></div>
+      </section>
+
+      <!-- ══════════════ TASKS TAB ══════════════ -->
+      <section class="tab-content" id="tab-tasks">
+        <div class="section-header">
+          <h2 class="section-title">Task Manager</h2>
+          <button class="btn-danger-sm" id="clearAllTasks">Clear All</button>
+        </div>
+
+        <div class="input-card glass">
+          <input type="text" id="taskInput" class="task-input" placeholder="Add a new task..." />
+          <div class="input-actions">
+            <select id="taskCategory" class="task-select">
+              <option value="work">💼 Work</option>
+              <option value="study">📚 Study</option>
+              <option value="health">💪 Health</option>
+              <option value="personal">🌟 Personal</option>
+              <option value="other">📌 Other</option>
+            </select>
+            <button class="btn-add-full" id="addTaskBtn">Add Task</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="done">Done</button>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+        <div id="taskEmpty" class="empty-state hidden">
+          <div class="empty-icon">🎯</div>
+          <div class="empty-title">No tasks yet</div>
+          <div class="empty-sub">Add your first task above to get started</div>
+        </div>
+      </section>
+
+      <!-- ══════════════ HABITS TAB ══════════════ -->
+      <section class="tab-content" id="tab-habits">
+        <div class="section-header">
+          <h2 class="section-title">Habits</h2>
+          <button class="btn-add-habit" id="openAddHabit">+ Add</button>
+        </div>
+
+        <div id="addHabitForm" class="input-card glass hidden">
+          <input type="text" id="habitInput" class="task-input" placeholder="Habit name (e.g. Meditate 10min)" />
+          <div class="input-actions">
+            <select id="habitEmoji" class="task-select">
+              <option value="🏃">🏃 Exercise</option>
+              <option value="🧘">🧘 Yoga</option>
+              <option value="📚">📚 Study</option>
+              <option value="😴">😴 Sleep</option>
+              <option value="🥗">🥗 Eat Healthy</option>
+              <option value="📵">📵 No Phone</option>
+              <option value="🧘‍♀️">🧘‍♀️ Meditate</option>
+              <option value="✍️">✍️ Journal</option>
+              <option value="💊">💊 Medicine</option>
+              <option value="⭐">⭐ Custom</option>
+            </select>
+            <button class="btn-add-full" id="addHabitBtn">Save</button>
+          </div>
+        </div>
+
+        <div id="habitList" class="habit-grid"></div>
+        <div id="habitEmpty" class="empty-state hidden">
+          <div class="empty-icon">🔥</div>
+          <div class="empty-title">No habits tracked</div>
+          <div class="empty-sub">Build positive habits, one day at a time</div>
+        </div>
+      </section>
+
+      <!-- ══════════════ WATER TAB ══════════════ -->
+      <section class="tab-content" id="tab-water">
+        <div class="section-header">
+          <h2 class="section-title">Water Tracker</h2>
+        </div>
+
+        <div class="water-hero glass">
+          <div class="water-bottle-wrap">
+            <div class="water-bottle" id="waterBottle">
+              <div class="water-fill" id="waterFill"></div>
+              <div class="water-label" id="waterBottleLabel">0 / 8</div>
+              <div class="water-waves"></div>
+            </div>
+          </div>
+          <div class="water-info">
+            <div class="water-count" id="waterCount">0</div>
+            <div class="water-unit">Glass today</div>
+            <div class="water-goal-text">Goal: <span id="waterGoalDisplay">8</span> glasses</div>
+            <div class="water-progress-text" id="waterProgressText">Keep hydrating!</div>
+          </div>
+        </div>
+
+        <div class="water-glass-grid" id="waterGlasses"></div>
+
+        <div class="water-controls glass">
+          <button class="btn-water-minus" id="waterMinus">-</button>
+          <div class="water-amount-display">
+            <span id="waterDisplay">0</span>
+            <span class="water-of">/ <span id="goalDisplay">8</span> glasses</span>
+          </div>
+          <button class="btn-water-plus" id="waterPlus">+</button>
+        </div>
+
+        <div class="water-goal-control glass">
+          <span>Daily Goal</span>
+          <div class="goal-stepper">
+            <button id="goalMinus">-</button>
+            <span id="goalValue">8</span>
+            <button id="goalPlus">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ ANALYTICS TAB ══════════════ -->
+      <section class="tab-content" id="tab-analytics">
+        <div class="section-header">
+          <h2 class="section-title">Analytics</h2>
+          <div class="week-label" id="weekLabel">Last 7 Days</div>
+        </div>
+
+        <!-- WEEKLY SUMMARY CARDS -->
+        <div class="analytics-grid">
+          <div class="analytics-card glass">
+            <div class="ac-label">Avg Completion</div>
+            <div class="ac-value" id="avgCompletion">—</div>
+            <div class="ac-trend" id="avgTrend"></div>
+          </div>
+          <div class="analytics-card glass">
+            <div class="ac-label">Best Day</div>
+            <div class="ac-value" id="bestDay">—</div>
+            <div class="ac-sub" id="bestDayScore"></div>
+          </div>
+          <div class="analytics-card glass">
+            <div class="ac-label">Total Tasks</div>
+            <div class="ac-value" id="totalTasksDone">—</div>
+            <div class="ac-sub">completed</div>
+          </div>
+          <div class="analytics-card glass">
+            <div class="ac-label">Water Avg</div>
+            <div class="ac-value" id="waterAvg">—</div>
+            <div class="ac-sub">glasses/day</div>
+          </div>
+        </div>
+
+        <!-- CHART -->
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <span class="chart-title">Weekly Performance</span>
+            <div class="chart-legend">
+              <span class="legend-dot tasks"></span><span>Tasks</span>
+              <span class="legend-dot habits"></span><span>Habits</span>
+            </div>
+          </div>
+          <canvas id="weeklyChart" height="200"></canvas>
+        </div>
+
+        <!-- STREAK CALENDAR -->
+        <div class="streak-section glass">
+          <div class="streak-header">
+            <span>🔥 Streak Calendar</span>
+            <span class="streak-count" id="streakDisplay">0 days</span>
+          </div>
+          <div id="streakCalendar" class="streak-calendar"></div>
+        </div>
+
+        <!-- PER-HABIT STATS -->
+        <div class="habit-stats glass">
+          <div class="hs-header">Habit Consistency (7 days)</div>
+          <div id="habitStats" class="habit-stat-list"></div>
+        </div>
+
+        <!-- DANGER ZONE — always visible on all screens -->
+        <div class="danger-zone glass">
+          <div class="dz-header">
+            <span class="dz-icon">⚙️</span>
+            <div>
+              <div class="dz-title">App Settings</div>
+              <div class="dz-sub">Manage your data stored on this device</div>
+            </div>
+          </div>
+          <div class="dz-actions">
+            <button class="btn-dz-secondary" id="clearTodayBtn">
+              🗓 Clear Today's Data
+            </button>
+            <button class="btn-dz-danger" id="nukeAllBtn">
+              💣 Delete ALL Data
+            </button>
+          </div>
+          <div class="dz-warning">
+            ⚠️ "Delete ALL Data" permanently removes all tasks, habits, water logs and streaks from this device. This cannot be undone.
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box glass">
+      <div class="modal-icon" id="modalIcon">⚠️</div>
+      <div class="modal-title" id="modalTitle">Are you sure?</div>
+      <div class="modal-body" id="modalBody">This action cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">Cancel</button>
+        <button class="btn-confirm" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
